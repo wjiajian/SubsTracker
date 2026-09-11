@@ -25,7 +25,8 @@ export default defineWorkersConfig({
         },
         // 让生产环境用的 .html 文本 import 在测试中也能工作
         wrangler: {
-          configPath: './wrangler.toml'
+          // 测试池内置 Wrangler 3，需要本地占位 KV ID；生产配置由 Wrangler 4 自动创建 KV。
+          configPath: './wrangler.dev.toml'
         }
       }
     }

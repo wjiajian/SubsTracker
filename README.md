@@ -39,7 +39,29 @@
 
 ## 📦 部署
 
-### 方式一：命令行（推荐）
+### 方式一：Cloudflare 控制台导入仓库（推荐）
+
+无需本地命令行，也无需提前创建 KV：
+
+1. 将本仓库 Fork 到自己的 GitHub 账号（或使用自己已有的仓库）。
+2. 在 Cloudflare **Workers & Pages → Create application → Import a repository** 中连接 GitHub，选择仓库。如果列表中没有仓库，请在 GitHub 的 Cloudflare 应用授权中允许访问该仓库。
+3. 按下表设置后点击 **Deploy**：
+
+| 配置项 | 填写内容 |
+|--------|----------|
+| Worker / 项目名称 | `subscription-manager`，须与 `wrangler.toml` 中的 `name` 一致 |
+| 生产分支 | 选择包含本配置的分支，例如 `main` 或 `master` |
+| 根目录 | 仓库根目录 `/` |
+| 构建命令 | 留空（无需构建）；也可填 `npm run build` |
+| 部署命令 | 保持默认 `npx wrangler deploy` |
+
+Workers Builds 会安装依赖。项目使用 Wrangler 4.45+ 的自动资源创建机制：首次部署创建并绑定 `SUBSCRIPTIONS_KV`，后续部署复用该 Worker 的绑定。静态资源和每小时 Cron 也由 `wrangler.toml` 配置。部署完成后打开生成的 `workers.dev` 地址，登录并立即修改默认密码。
+
+控制台会为构建配置部署凭据，通常无需手动填写 API Token；如使用自定义 Token，需具备 Workers 和 KV 编辑权限。后续推送到所选生产分支会自动部署。选择这条路径时，不必另外配置 GitHub Actions 部署。
+
+已有实例升级时，请保持 Worker 名称和原 KV 绑定不变；如果仓库中已填写 KV `id`，保留该值，避免切换到空数据库。控制台自动创建的 KV ID 不会写回 GitHub，可在 Worker 的绑定页面查看。
+
+### 方式二：命令行
 
 ```bash
 git clone https://github.com/wangwangit/SubsTracker.git
@@ -54,16 +76,13 @@ export CLOUDFLARE_API_TOKEN=你的token
 npm run deploy:safe
 ```
 
-`deploy:safe` 会：
-
-1. `npm run setup` — 自动创建 / 绑定 KV（`SUBSCRIPTIONS_KV`）
-2. `npm run deploy` — 部署 Worker
+`deploy:safe` 是 `npm run deploy` 的兼容入口，由 Wrangler 自动创建或复用 KV 并部署 Worker。无需先运行 `npm run setup`；该命令仅保留用于旧版命名空间的手动配置，不应在已使用自动创建 KV 的实例上运行。
 
 部署成功后，终端会打印类似：
 
 `https://subscription-manager.<你的子域>.workers.dev`
 
-### 方式二：GitHub Actions
+### 方式三：GitHub Actions
 
 1. Fork 本仓库  
 2. 仓库 **Settings → Secrets and variables → Actions** 增加：
@@ -370,11 +389,3 @@ tests/                 # Vitest + workerd
 
 欢迎 Issue / PR。业务逻辑变更请尽量带测试。  
 MIT License。
-
----
-
-## 关注作者
-
-![image](https://github.com/user-attachments/assets/96bae085-4299-4377-9958-9a3a11294efc)
-
-CDN 加速由 Tencent EdgeOne 赞助。

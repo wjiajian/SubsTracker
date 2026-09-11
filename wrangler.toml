@@ -9,7 +9,10 @@ name = "subscription-manager"
 [env.staging]
 name = "subscription-manager-staging"
 
-# KV 命名空间配置（默认模板不预设固定 ID，运行 npm run setup 自动生成）
+# Wrangler 4.45+ 在首次部署时自动创建 KV，后续部署复用 Worker 已有绑定。
+# 已有部署如需指定原来的命名空间，可在此保留或填写 id。
+[[kv_namespaces]]
+binding = "SUBSCRIPTIONS_KV"
 
 # 静态资源：托管 public/ 目录下的 JS/CSS/HTML 给浏览器
 # 使用方式：浏览器访问 /js/lib/api-client.js 等同于 public/js/lib/api-client.js
